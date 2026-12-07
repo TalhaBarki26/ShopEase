@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEase – Admin (CRUD)</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar"><a class="logo" href="index.html"><span class="mark">S</span>ShopEase</a><nav id="nav"></nav></header>
+  <main>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Admin panel</p>
+        <h1>Product management</h1>
+        <p class="sub">Create, read, update and delete products. Every action goes through the REST API → ProductAdminService → repository → SQLite.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title" id="formTitle">Add new product (Create)</h2>
+      <p class="section-note">Data is checked by <code>ProductValidator</code> on the server before it is saved.</p>
+      <form id="productForm">
+        <input type="hidden" name="id" />
+        <div class="form-grid">
+          <label class="field wide">Product name<input name="name" placeholder="e.g. Bluetooth Speaker" /></label>
+          <label class="field">Category<input name="category" placeholder="e.g. Electronics" /></label>
+          <label class="field">Price (Rs.)<input name="price" type="number" step="0.01" placeholder="0.00" /></label>
+          <label class="field">Stock<input name="stock" type="number" placeholder="0" /></label>
+          <label class="field">Image / icon (optional)<input name="imageUrl" placeholder="optional" /></label>
+          <label class="field" style="grid-column:1 / -1">Description<input name="description" placeholder="Short description shown on the product card" /></label>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit" id="saveBtn">Create product</button>
+          <button class="btn secondary" type="button" id="cancelEdit" style="display:none">Cancel edit</button>
+        </div>
+      </form>
+      <div id="formMsg"></div>
+    </div>
+
+    <div class="panel flush">
+      <div class="panel-head">
+        <h2 class="section-title">All products (Read)</h2>
+        <p class="section-note">Loaded from <code>GET /api/products</code>.</p>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th></th><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="panel flush">
+      <div class="panel-head">
+        <h2 class="section-title">Orders</h2>
+        <p class="section-note">Saved in the data tier by <code>OrderService</code>.</p>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Customer</th><th>Items</th><th class="num">Discount</th><th class="num">Total</th><th>Payment</th><th>Status</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">Notifications sent</h2>
+      <p class="section-note">Sent through the <code>INotifier</code> abstraction (Email + SMS).</p>
+      <pre class="log" id="notes">–</pre>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

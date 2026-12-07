@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEase – Online Store</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html"><span class="mark">S</span>ShopEase</a>
+    <nav id="nav"></nav>
+    <button class="cart-btn" id="cartBtn" aria-label="Open cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Cart <span class="count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Catalogue</p>
+        <h1>Shop all products</h1>
+        <p class="sub" id="resultCount">Everyday essentials, delivered across Pakistan.</p>
+      </div>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search" placeholder="Search products" aria-label="Search products" />
+        </div>
+        <select id="category" aria-label="Category"><option value="">All categories</option></select>
+      </div>
+    </div>
+    <div id="products" class="grid"></div>
+  </main>
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="Cart">
+    <header><strong>Your cart</strong><button class="icon-btn" id="closeCart" aria-label="Close cart"></button></header>
+    <div class="body">
+      <div id="lines"></div>
+      <h4>Coupon</h4>
+      <div class="toolbar">
+        <input id="coupon" placeholder="Enter code" style="flex:1" />
+        <button class="btn secondary" id="applyCoupon">Apply</button>
+      </div>
+      <div id="coupons" class="hint"></div>
+      <div class="totals" id="totals"></div>
+      <h4>Checkout</h4>
+      <form class="form" id="checkoutForm">
+        <label class="field">Full name<input name="customerName" placeholder="e.g. Ali Raza" required /></label>
+        <label class="field">Email<input name="email" type="email" placeholder="you@example.com" required /></label>
+        <label class="field">Phone<input name="phone" placeholder="0300-1234567" required /></label>
+        <label class="field">Payment method<select name="paymentMethod" id="payment"></select></label>
+        <button class="btn block" type="submit" id="placeOrder">Place order</button>
+      </form>
+      <div id="checkoutMsg"></div>
+    </div>
+  </aside>
+
+  <footer>ShopEase · Software Architecture Project · Presentation tier → REST API → Business tier → SQLite data tier</footer>
+  <script src="js/common.js"></script>
+  <script src="js/shop.js"></script>
+</body>
+</html>

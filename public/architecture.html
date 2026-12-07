@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEase – Architecture</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar"><a class="logo" href="index.html"><span class="mark">S</span>ShopEase</a><nav id="nav"></nav></header>
+  <main>
+    <div class="page-head"><div>
+      <p class="eyebrow">System design</p>
+      <h1>Three-tier architecture</h1>
+      <p class="sub">ShopEase is a <b>three-tier</b> application: each tier has its own responsibility and only talks to the tier next to it.</p>
+    </div></div>
+
+    <div class="arch">
+      <div class="tier">
+        <div class="n">01</div><h3>Presentation tier</h3>
+        <ul>
+          <li>Runs in the user's browser</li>
+          <li><code>public/*.html</code>, <code>css/</code>, <code>js/</code></li>
+          <li>Shop, Cart &amp; Checkout, Admin CRUD, SOLID page</li>
+          <li>Talks to the server only through the REST API (JSON over HTTP)</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <div class="n">02</div><h3>Application / Business tier</h3>
+        <ul>
+          <li>Node.js + Express + TypeScript (<code>src/</code>)</li>
+          <li>API layer: <code>src/api/routes.ts</code></li>
+          <li>Services: Catalog, ProductAdmin, Order, PriceCalculator, Payments, Notifiers</li>
+          <li>All business rules live here</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <div class="n">03</div><h3>Data tier</h3>
+        <ul>
+          <li>SQLite database <code>data/shopease.db</code></li>
+          <li>Tables: <code>products</code>, <code>orders</code></li>
+          <li>Accessed only through repositories in <code>src/data/</code></li>
+          <li>Can be swapped (e.g. MySQL / RDS) without touching the business tier</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title" style="margin-bottom:14px">Request flow – placing an order</h2>
+<pre class="log">Browser (index.html / shop.js)
+   │  POST /api/orders  {customer, items, coupon, paymentMethod}
+   ▼
+API layer  (routes.ts)                      ── presentation ⇄ application boundary
+   ▼
+OrderService.placeOrder()                   ── business tier
+   ├─ IProductReader.findById()   ─┐
+   ├─ PriceCalculator.calculate()  │  (DiscountRule objects – OCP)
+   ├─ PaymentMethod.pay()          │  (Card / COD / Wallet – LSP)
+   ├─ IStockUpdater.decreaseStock()│
+   ├─ IOrderRepository.save()     ─┴─►  SQLite repositories  ──►  shopease.db   (data tier)
+   └─ INotifier.notify()             (Email + SMS)
+   ▼
+201 Created  {order}  →  browser shows confirmation</pre>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title" style="margin-bottom:14px">Why 3-tier (and not 1 or 2-tier)?</h2>
+      <ul>
+        <li><b>1-tier</b> would put UI, logic and data in one program on one machine – not possible for a website used by many people.</li>
+        <li><b>2-tier</b> (client ⇄ database) would put business rules in the browser – anyone could change prices or skip stock checks.</li>
+        <li><b>3-tier</b>: the browser never touches the database; every rule (prices, coupons, stock, payment) is enforced on the server, and each tier can be changed or scaled independently (e.g. move the DB to Amazon RDS).</li>
+      </ul>
+    </div>
+
+    <div class="panel flush">
+      <div class="panel-head"><h2 class="section-title" style="margin-bottom:14px">REST API</h2></div>
+      <table>
+        <thead><tr><th>Method</th><th>URL</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td class="path">/api/products</td><td>List products (Read) – supports ?search=&amp;category=</td></tr>
+          <tr><td><span class="method get">GET</span></td><td class="path">/api/products/:id</td><td>One product (Read)</td></tr>
+          <tr><td><span class="method post">POST</span></td><td class="path">/api/products</td><td>Create product</td></tr>
+          <tr><td><span class="method put">PUT</span></td><td class="path">/api/products/:id</td><td>Update product</td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td class="path">/api/products/:id</td><td>Delete product</td></tr>
+          <tr><td><span class="method post">POST</span></td><td class="path">/api/orders/quote</td><td>Price preview with coupon</td></tr>
+          <tr><td><span class="method post">POST</span></td><td class="path">/api/orders</td><td>Checkout / place order</td></tr>
+          <tr><td><span class="method get">GET</span></td><td class="path">/api/orders</td><td>List orders</td></tr>
+          <tr><td><span class="method get">GET</span></td><td class="path">/api/solid</td><td>Runs the SOLID demos and returns code + output</td></tr>
+          <tr><td><span class="method get">GET</span></td><td class="path">/health</td><td>Health check (used after deployment)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+  <script>renderNav('architecture.html');</script>
+</body>
+</html>
