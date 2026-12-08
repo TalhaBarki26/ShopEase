@@ -42,10 +42,29 @@ the code for each principle on the server and shows the **source code + its real
 | URL | What |
 |---|---|
 | `/` | Shop – search, filter, cart, coupons, checkout |
-| `/admin.html` | Admin – product CRUD, orders, notifications |
+| `/admin.html` | Admin – product CRUD, orders, notifications (**login required**) |
+| `/login.html` | Admin login (email + password) |
 | `/solid.html` | **SOLID proof** – code + live output for S, O, L, I, D (`?only=srp` shows a single one) |
 | `/architecture.html` | 3-tier diagram, request flow, REST API list |
 | `/health` | Health check |
+
+## Admin login (only the shop owner)
+The admin page and the admin-only API calls (create / update / delete products, list orders, notifications) need a login.
+Visitors who are not logged in are sent to `/login.html`; API calls without a login get `401`. The shop itself stays public.
+
+* The email and password are **not stored in the code or on GitHub**. They live only in a private `.env` file on the
+  server, and only a salted **scrypt hash** of the password is kept there.
+* After a correct login the server sets an `HttpOnly`, `SameSite=Strict` session cookie, valid for 8 hours. **Log out** ends it.
+* After 5 wrong passwords from the same address, login is blocked for 15 minutes.
+* If no admin account has been set up, nobody can log in (the admin page stays locked).
+
+**Set or change the admin account** (on the server, inside the project folder):
+```bash
+npm run build
+npm run set-admin        # asks for the email and the password (typing is hidden)
+pm2 restart shopease
+```
+Run `npm run set-admin` again at any time to change the email or password.
 
 ## Where each SOLID principle is in the code
 | Principle | Files | Idea |

@@ -1,5 +1,20 @@
 renderNav('admin.html');
 
+// the session ended (expired or logged out in another tab) -> back to the login page
+async function adminApi(url, options) {
+  try {
+    return await api(url, options);
+  } catch (e) {
+    if (/Admin login required/.test(e.message)) location.href = 'login.html';
+    throw e;
+  }
+}
+
+document.getElementById('logoutBtn').onclick = async () => {
+  await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
+  location.href = 'login.html';
+};
+
 const form = document.getElementById('productForm');
 const msg = document.getElementById('formMsg');
 
@@ -13,7 +28,7 @@ async function loadTable() {
           <button class="btn danger small" onclick="deleteProduct(${p.id}, '${esc(p.name).replace(/'/g, '')}')">Delete</button></td>
     </tr>`).join('');
 
-  const orders = await api('/api/orders');
+  const orders = await adminApi('/api/orders');
   document.getElementById('orders').innerHTML = orders.length
     ? orders.map((o) => `
       <tr><td class="id">${o.id}</td><td>${esc(o.customerName)}<br><small>${esc(o.email)}</small></td>
@@ -23,7 +38,7 @@ async function loadTable() {
         <td><span class="badge ${o.status === 'PAID' ? 'paid' : 'pending'}">${o.status.replace(/_/g, ' ')}</span></td></tr>`).join('')
     : '<tr><td colspan="7" style="color:var(--muted)">No orders yet.</td></tr>';
 
-  const n = await api('/api/meta/notifications');
+  const n = await adminApi('/api/meta/notifications');
   const all = [...n.email, ...n.sms];
   document.getElementById('notes').textContent = all.length ? all.join('\n') : 'No notifications yet.';
 }
@@ -48,7 +63,7 @@ async function editProduct(id) {
 async function deleteProduct(id, name) {
   if (!confirm(`Delete "${name}"?`)) return;
   try {
-    await api('/api/products/' + id, { method: 'DELETE' });
+    await adminApi('/api/products/' + id, { method: 'DELETE' });
     showMsg(msg, `Product #${id} deleted (Delete).`);
     loadTable();
   } catch (e) { showMsg(msg, e.message, false); }
@@ -64,10 +79,10 @@ form.onsubmit = async (ev) => {
   };
   try {
     if (d.id) {
-      const p = await api('/api/products/' + d.id, { method: 'PUT', body });
+      const p = await adminApi('/api/products/' + d.id, { method: 'PUT', body });
       showMsg(msg, `Product #${p.id} "${p.name}" updated (Update).`);
     } else {
-      const p = await api('/api/products', { method: 'POST', body });
+      const p = await adminApi('/api/products', { method: 'POST', body });
       showMsg(msg, `Product #${p.id} "${p.name}" created (Create).`);
     }
     resetForm();

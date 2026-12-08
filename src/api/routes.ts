@@ -1,4 +1,4 @@
-import { NextFunction, Request, Response, Router } from 'express';
+import { NextFunction, Request, RequestHandler, Response, Router } from 'express';
 import { Container } from '../container';
 import { ShopError } from '../domain/models';
 import { SolidDemoService } from '../business/solid/SolidDemoService';
@@ -9,31 +9,31 @@ import { SolidDemoService } from '../business/solid/SolidDemoService';
 // No business rules and no SQL here (SRP).
 // ---------------------------------------------------------------
 
-const toId = (raw: string): number => {
-  const id = Number(raw);
+const toId = (raw: string | string[]): number => {
+  const id = Number(Array.isArray(raw) ? raw[0] : raw);
   if (!Number.isInteger(id) || id < 1) throw new ShopError('Invalid id');
   return id;
 };
 
-export function productRoutes(c: Container): Router {
+export function productRoutes(c: Container, adminOnly: RequestHandler): Router {
   const r = Router();
   r.get('/', (req, res) => {
     res.json(c.catalog.list(req.query.search as string | undefined, req.query.category as string | undefined));
   });
   r.get('/categories', (_req, res) => { res.json(c.catalog.categories()); });
   r.get('/:id', (req, res) => { res.json(c.catalog.get(toId(req.params.id))); });
-  r.post('/', (req, res) => { res.status(201).json(c.productAdmin.create(req.body)); });
-  r.put('/:id', (req, res) => { res.json(c.productAdmin.update(toId(req.params.id), req.body)); });
-  r.delete('/:id', (req, res) => {
+  r.post('/', adminOnly, (req, res) => { res.status(201).json(c.productAdmin.create(req.body)); });
+  r.put('/:id', adminOnly, (req, res) => { res.json(c.productAdmin.update(toId(req.params.id), req.body)); });
+  r.delete('/:id', adminOnly, (req, res) => {
     c.productAdmin.remove(toId(req.params.id));
     res.status(204).end();
   });
   return r;
 }
 
-export function orderRoutes(c: Container): Router {
+export function orderRoutes(c: Container, adminOnly: RequestHandler): Router {
   const r = Router();
-  r.get('/', (_req, res) => { res.json(c.orders.listOrders()); });
+  r.get('/', adminOnly, (_req, res) => { res.json(c.orders.listOrders()); });
   r.post('/', (req, res) => { res.status(201).json(c.orders.placeOrder(req.body)); });
   r.post('/quote', (req, res) => {
     // price preview for the cart page (no payment, no saving)
@@ -47,11 +47,11 @@ export function orderRoutes(c: Container): Router {
   return r;
 }
 
-export function metaRoutes(c: Container): Router {
+export function metaRoutes(c: Container, adminOnly: RequestHandler): Router {
   const r = Router();
   r.get('/payment-methods', (_req, res) => { res.json(c.payments.list()); });
   r.get('/coupons', (_req, res) => { res.json(c.pricing.availableCoupons()); });
-  r.get('/notifications', (_req, res) => {
+  r.get('/notifications', adminOnly, (_req, res) => {
     res.json({ email: c.notifications.email.sent, sms: c.notifications.sms.sent });
   });
   return r;

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEase – Admin login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar"><a class="logo" href="index.html"><span class="mark">S</span>ShopEase</a><nav id="nav"></nav></header>
+  <main>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Admin panel</p>
+        <h1>Admin login</h1>
+        <p class="sub">Only the shop owner can manage products and see orders. Please sign in with the admin email and password.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="max-width:460px">
+      <form id="loginForm" autocomplete="on">
+        <div class="form-grid" style="grid-template-columns:1fr">
+          <label class="field">Email<input name="email" type="email" autocomplete="username" required /></label>
+          <label class="field">Password<input name="password" type="password" autocomplete="current-password" required /></label>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit" id="loginBtn">Sign in</button>
+        </div>
+      </form>
+      <div id="loginMsg"></div>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+  <script>
+    renderNav('admin.html');
+    const form = document.getElementById('loginForm');
+    const msg = document.getElementById('loginMsg');
+
+    // already signed in? go straight to the admin page
+    api('/api/auth/me').then((me) => {
+      if (me.admin) location.href = 'admin.html';
+      else if (!me.loginAvailable) showMsg(msg, 'Admin login has not been set up on this server yet.', false);
+    }).catch(() => {});
+
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const d = Object.fromEntries(new FormData(form));
+      document.getElementById('loginBtn').disabled = true;
+      try {
+        await api('/api/auth/login', { method: 'POST', body: { email: d.email, password: d.password } });
+        location.href = 'admin.html';
+      } catch (e) {
+        form.password.value = '';
+        showMsg(msg, e.message, false);
+      } finally {
+        document.getElementById('loginBtn').disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>
