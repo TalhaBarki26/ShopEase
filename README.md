@@ -114,7 +114,13 @@ Development mode with auto-reload: `npm run dev`.
 4. **Automatic deployment (CD):** in GitHub → *Settings → Secrets and variables → Actions* add
    `EC2_HOST` (public IP), `EC2_USER` (`ubuntu`) and `EC2_SSH_KEY` (contents of the `.pem` file).
    Every push to `main` now builds, tests and redeploys to EC2.
-5. Tip: allocate an **Elastic IP** to the instance so the IP does not change after a restart.
+5. **HTTPS:** in the instance's security group add an inbound rule **HTTPS (443)** from anywhere, then run
+   ```bash
+   bash ~/shopease/deploy/enable-https.sh
+   ```
+   It gets a free Let's Encrypt certificate for the public IP (6-day certificate, renewed automatically)
+   and makes the site available at `https://<public-ip>/` (plain `http://` keeps working).
+6. Tip: allocate an **Elastic IP** to the instance so the IP does not change after a restart.
 
 A `Dockerfile` is also included if you prefer AWS App Runner / ECS.
 
